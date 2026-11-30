@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1725">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MY EMPIRE">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <title>MY EMPIRE</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="brand">MY <span>EMPIRE</span></div>
+        <div class="tagline">DEIN VERMÖGEN. DEINE WELT.</div>
+      </div>
+      <button class="icon-btn add-top" id="addAssetTop" aria-label="Asset hinzufügen">＋</button>
+    </header>
+
+    <main>
+      <section id="mapView" class="view active">
+        <div class="map-toolbar">
+          <div class="map-title"><span class="live-dot"></span> DEUTSCHLAND · DEIN IMPERIUM</div>
+          <button class="glass-btn" id="locateGermany">⌖ Deutschland</button>
+        </div>
+        <div id="map"></div>
+        <div class="map-legend">
+          <span><i class="legend-dot green"></i> Immobilien</span>
+          <span><i class="legend-dot blue"></i> Investments</span>
+          <span><i class="legend-dot purple"></i> Krypto</span>
+          <span><i class="legend-dot mint"></i> Konten</span>
+        </div>
+        <section class="bottom-sheet" id="bottomSheet">
+          <button class="sheet-handle" id="toggleSheet" aria-label="Dashboard ausklappen"><span></span></button>
+          <div class="sheet-summary" id="sheetSummary">
+            <div>
+              <div class="eyebrow">NETTOVERMÖGEN</div>
+              <div class="net-worth" id="netWorth">0,00 €</div>
+            </div>
+            <div class="sheet-chevron" id="sheetChevron">⌃</div>
+          </div>
+          <div class="quick-stats" id="quickStats">
+            <div><small>VERMÖGEN</small><b id="assetTotal">0 €</b></div>
+            <div><small>SCHULDEN</small><b id="debtTotal">0 €</b></div>
+            <div><small>STANDORTE</small><b id="assetCount">0</b></div>
+          </div>
+          <div class="expanded-content" id="expandedContent">
+            <div class="metric-grid">
+              <div class="metric-card"><span>↗</span><small>Monatliche Einnahmen</small><b id="incomeTotal">0 €</b></div>
+              <div class="metric-card"><span>↘</span><small>Monatliche Ausgaben</small><b id="expenseTotal">0 €</b></div>
+            </div>
+            <div class="section-row"><h3>DEINE VERMÖGENSWERTE</h3><button class="text-btn" id="addAssetExpanded">＋ Hinzufügen</button></div>
+            <div id="assetList" class="asset-list"></div>
+            <div class="sheet-actions">
+              <button class="primary-btn" id="addAssetButton">＋ Asset hinzufügen</button>
+              <button class="secondary-btn" id="addTransactionButton">⇄ Buchung</button>
+            </div>
+            <div class="privacy-note">🔒 Deine Einträge werden lokal auf diesem Gerät gespeichert.</div>
+          </div>
+        </section>
+      </section>
+
+      <section id="financeView" class="view page-view">
+        <div class="page-heading"><div class="eyebrow">DEIN FINANZÜBERBLICK</div><h1>Finanzen</h1><p>Vermögen, Cashflow und Verbindlichkeiten an einem Ort.</p></div>
+        <div class="big-balance"><small>NETTOVERMÖGEN</small><strong id="financeNetWorth">0,00 €</strong><div class="balance-split"><span>Vermögen <b id="financeAssets">0 €</b></span><span>Schulden <b id="financeDebts">0 €</b></span></div></div>
+        <div class="metric-grid finance-metrics">
+          <div class="metric-card"><span>＋</span><small>Einnahmen diesen Monat</small><b id="financeIncome">0 €</b></div>
+          <div class="metric-card"><span>−</span><small>Ausgaben diesen Monat</small><b id="financeExpenses">0 €</b></div>
+        </div>
+        <div class="section-row"><h3>LETZTE BUCHUNGEN</h3><button class="text-btn" id="addTransactionPage">＋ Neue Buchung</button></div>
+        <div id="transactionList" class="transaction-list"></div>
+      </section>
+
+      <section id="portfolioView" class="view page-view">
+        <div class="page-heading"><div class="eyebrow">DEINE ANLAGEN</div><h1>Portfolio</h1><p>Aktien, ETFs und Krypto manuell erfassen. Kurse können später angebunden werden.</p></div>
+        <div class="portfolio-total"><small>PORTFOLIOWERT</small><strong id="portfolioTotal">0,00 €</strong></div>
+        <div id="portfolioList" class="asset-list"></div>
+        <button class="primary-btn full" id="addInvestment">＋ Investment hinzufügen</button>
+        <div class="notice">Kursdaten sind in dieser ersten Version noch nicht live. Du kannst den aktuellen Wert jederzeit manuell aktualisieren.</div>
+      </section>
+
+      <section id="settingsView" class="view page-view">
+        <div class="page-heading"><div class="eyebrow">MY EMPIRE</div><h1>Einstellungen</h1><p>Deine App und deine lokalen Daten.</p></div>
+        <div class="settings-card">
+          <h3>Datenspeicherung</h3><p>Alle Daten liegen in diesem Browser auf deinem iPhone. Es gibt aktuell kein Benutzerkonto und keine Cloud-Synchronisierung.</p>
+          <button class="secondary-btn full" id="exportData">Daten exportieren (JSON)</button>
+          <label class="secondary-btn full import-label">Daten importieren<input type="file" id="importData" accept="application/json"></label>
+        </div>
+        <div class="settings-card">
+          <h3>Demo-Daten</h3><p>Du kannst Beispieldaten einfügen, um Karte und Dashboard kennenzulernen.</p>
+          <button class="secondary-btn full" id="loadDemo">Beispieldaten laden</button>
+        </div>
+        <div class="settings-card danger-zone">
+          <h3>Alle Daten löschen</h3><p>Diese Aktion kann nicht rückgängig gemacht werden. Exportiere vorher deine Daten.</p>
+          <button class="danger-btn full" id="clearData">Lokale Daten löschen</button>
+        </div>
+        <div class="version">MY EMPIRE · PWA PROTOTYP 0.1</div>
+      </section>
+    </main>
+
+    <nav class="tabbar">
+      <button class="tab active" data-view="mapView"><span>⌖</span><small>Karte</small></button>
+      <button class="tab" data-view="financeView"><span>▤</span><small>Finanzen</small></button>
+      <button class="tab" data-view="portfolioView"><span>↗</span><small>Portfolio</small></button>
+      <button class="tab" data-view="settingsView"><span>⚙</span><small>Mehr</small></button>
+    </nav>
+  </div>
+
+  <dialog id="assetDialog">
+    <form id="assetForm" method="dialog">
+      <div class="dialog-head"><div><div class="eyebrow">NEUER EINTRAG</div><h2>Asset hinzufügen</h2></div><button type="button" class="close-btn" data-close="assetDialog">×</button></div>
+      <label>Name<input name="name" required placeholder="z. B. Garagenanlage Dillenburg"></label>
+      <div class="form-grid">
+        <label>Kategorie<select name="category" id="assetCategory">
+          <option value="garage">Garagen</option><option value="property">Immobilien</option><option value="stocks">Aktien & ETFs</option><option value="bank">Bankkonten</option><option value="crypto">Krypto</option><option value="cash">Bargeld</option><option value="liability">Verbindlichkeit</option>
+        </select></label>
+        <label>Wert (€)<input name="value" required inputmode="decimal" placeholder="0,00"></label>
+      </div>
+      <label>Standort / Stadt<input name="location" id="assetLocation" placeholder="Dillenburg"></label>
+      <div class="form-grid">
+        <label>Breitengrad<input name="lat" id="assetLat" inputmode="decimal" placeholder="50.741"></label>
+        <label>Längengrad<input name="lng" id="assetLng" inputmode="decimal" placeholder="8.286"></label>
+      </div>
+      <label>Notiz (optional)<textarea name="notes" rows="2" placeholder="Weitere Informationen ..."></textarea></label>
+      <p class="form-hint">Der Standort wird als Marker auf der Karte angezeigt. Bei bekannten Städten werden Koordinaten automatisch vorgeschlagen.</p>
+      <button class="primary-btn full" type="submit">Asset speichern</button>
+    </form>
+  </dialog>
+
+  <dialog id="transactionDialog">
+    <form id="transactionForm" method="dialog">
+      <div class="dialog-head"><div><div class="eyebrow">CASHFLOW</div><h2>Buchung erfassen</h2></div><button type="button" class="close-btn" data-close="transactionDialog">×</button></div>
+      <label>Bezeichnung<input name="title" required placeholder="z. B. Garagenmiete"></label>
+      <div class="form-grid">
+        <label>Art<select name="type"><option value="income">Einnahme</option><option value="expense">Ausgabe</option></select></label>
+        <label>Betrag (€)<input name="amount" required inputmode="decimal" placeholder="0,00"></label>
+      </div>
+      <label>Kategorie<input name="category" placeholder="z. B. Miete, Lebensmittel"></label>
+      <label>Datum<input name="date" type="date" required></label>
+      <button class="primary-btn full" type="submit">Buchung speichern</button>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog">
+    <div id="detailContent"></div>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
